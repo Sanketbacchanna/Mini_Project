@@ -9,7 +9,9 @@ function App() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch("http://localhost:5000/api/pages")
+    fetch(
+      `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/pages`
+    )
       .then((res) => {
         if (!res.ok) {
           throw new Error("Unable to load content");

@@ -3,10 +3,13 @@ const cors = require("cors");
 
 const app = express();
 
-app.use(cors());
+app.use(cors({
+    origin: process.env.FRONTEND_URL || "http://localhost:5173"
+}));
+
 app.use(express.json());
 
-const DRUPAL_API =
+const DRUPAL_API = process.env.DRUPAL_API ||
     "http://localhost:8080/jsonapi/node/basic_page";
 
 app.get("/", (req, res) => {
@@ -18,7 +21,7 @@ app.get("/api/pages", async (req, res) => {
         const response = await fetch(DRUPAL_API);
 
         if (!response.ok) {
-            throw new Error(`Drupal HTTP ${response.status}`);
+            throw new Error("Drupal API failed");
         }
 
         const result = await response.json();
@@ -30,22 +33,19 @@ app.get("/api/pages", async (req, res) => {
             path: page.attributes.path?.alias || ""
         }));
 
-        console.log("Pages fetched:", pages.length);
-
         res.json(pages);
 
     } catch (error) {
-        console.error(error);
-        console.error(error.cause);
+        console.error(error.message);
 
         res.status(500).json({
-            message: "Drupal connection failed",
-            error: error.message,
-            cause: error.cause?.message
+            message: "Unable to fetch Drupal content"
         });
     }
 });
 
-app.listen(5000, "localhost", () => {
-    console.log("NEW Backend running on port 5000");
+const PORT = process.env.PORT || 5000;
+
+app.listen(PORT, "0.0.0.0", () => {
+    console.log(`Backend running on port ${PORT}`);
 });
