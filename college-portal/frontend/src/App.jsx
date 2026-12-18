@@ -10,7 +10,9 @@ function App() {
 
   useEffect(() => {
     fetch(
-      `${import.meta.env.VITE_API_URL || "http://localhost:5000"}/api/pages`
+      import.meta.env.DEV
+        ? "http://localhost:5000/api/pages"
+        : `${import.meta.env.BASE_URL}pages.json`
     )
       .then((res) => {
         if (!res.ok) {
